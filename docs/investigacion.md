@@ -1,4 +1,4 @@
-# Investigación de la problemática: Identificación vehicular automatizada para el mercado de refacciones usadas y deshuesaderos (CHESSCAR)
+# Investigación de la problemática: Corroboración visual de vehículos y detección preventiva de placas sobrepuestas (CHESSCAR)
 
 **Curso:** IN1050 · Herramientas de Procesamiento para IA · **Grupo:** A1 · **Equipo:** 1  
 **Autores:** Raúl Chessani, Erik Aguirre, Cristopher Cortés y Daniel Juárez
@@ -7,49 +7,47 @@
 
 ## 1. El problema
 
-Cuando un conductor sufre un choque leve o requiere reemplazar una pieza exterior de su automóvil —como un faro, una salpicadera, una parrilla, una fascia o un retrovisor—, acudir al mercado de autopartes usadas (deshuesaderos o "yonkes") y plataformas digitales como Facebook Marketplace suele convertirse en un proceso lento y propenso a errores. La razón técnica es la misma en toda la industria de posventa: para garantizar que una refacción embone físicamente y coincida en conectores eléctricos o sujeciones, es indispensable conocer con exactitud la **marca, el modelo y el año (MMY: *Make, Model, and Year*)** tanto del vehículo que necesita la pieza como del vehículo donador.
+Los sistemas actuales de lectura automática de placas (LPR/ANPR, por sus siglas en inglés) instalados en arcos carreteros, casetas y cámaras de videovigilancia urbana permiten leer los caracteres de una matrícula y consultar en segundos a qué automóvil y propietario pertenece dentro del padrón vehicular. Sin embargo, estos lectores tienen un punto ciego crítico: **leen la placa metálica, pero no verifican si la carrocería del vehículo físico coincide con el modelo registrado para esa matrícula**.
 
-En la práctica diaria de deshuesaderos, refaccionarias y talleres de hojalatería, esta identificación casi nunca se realiza mediante documentos formales:
-1. **Consultas masivas sin datos técnicos por WhatsApp:** Los encargados de yonkes y refaccionarias reciben decenas o cientos de fotografías diarias por WhatsApp de clientes o mecánicos preguntando *"¿le queda a mi carro?"* o de proveedores mostrando un vehículo siniestrado en corralón preguntando *"¿qué carro es este para desarmarlo?"*.
-2. **Similitud visual entre años-modelo consecutivos:** Dos generaciones o rediseños (*facelifts*) de un mismo sedán lucen prácticamente idénticos a simple vista, pero cambian los puntos de montaje de faros, el arnés eléctrico o las dimensiones de la defensa.
-3. **Devoluciones y pérdidas económicas:** Comprar o enviar por paquetería una pieza usada incompatible genera reclamos, fletes perdidos, inventario inmovilizado y semanas de taller detenido para el propietario del vehículo.
+Este vacío operativo es aprovechado por la delincuencia común y organizada mediante el uso de **placas sobrepuestas o clonadas** —es decir, colocar láminas pertenecientes a un automóvil limpio y vigente sobre un vehículo robado o alterado— para:
+1. **Evadir alertas de robo en arcos lectores:** Al consultar únicamente la placa, el sistema devuelve un estatus *"sin reporte de robo"*, permitiendo que la unidad circule libremente frente a cámaras de monitoreo.
+2. **Cometer ilícitos ocultando la identidad real del vehículo:** Utilizar automóviles "clonados" dificulta el rastreo por parte de las autoridades de tránsito y centros de monitoreo (C4/C5).
+3. **Retrasar la recuperación temprana:** Cuando no se detecta la incongruencia entre la placa y el automóvil físico en las primeras horas tras un robo, el vehículo suele ser desmantelado o trasladado fuera de la entidad.
 
 ### A quién afecta y magnitud del problema
 
-Esta problemática afecta directamente a los **dueños y vendedores de deshuesaderos (yonkes) y refaccionarias independientes**, a los **talleres de mecánica y hojalatería**, y a los **compradores particulares de autopartes** que buscan ahorrar frente al costo de refacciones nuevas de agencia. Su magnitud en México se respalda con los siguientes datos oficiales:
+Esta problemática afecta a los **propietarios de vehículos** (víctimas de robo o suplantación de identidad vehicular que reciben multas o vinculaciones indebidas), a las **autoridades de tránsito y seguridad vial (C4/C5)** y al **sistema de registro vehicular**. Su magnitud en México se respalda con los siguientes datos oficiales:
 
-* **Parque vehicular envejecido superior a 58 millones de unidades (INEGI / INA):** Según el registro de *Vehículos de Motor Registrados en Circulación (VMRC)* del [Instituto Nacional de Estadística y Geografía (INEGI, 2025)](https://www.inegi.org.mx/temas/vehiculos/), México supera los **58 millones de vehículos en circulación**, con una **edad promedio de 16.2 años** reportada por la [Industria Nacional de Autopartes (INA, 2025)](https://ina.com.mx/), lo que mantiene alta la demanda de refacciones.
-* **Mercado *aftermarket* de 47,600 millones de dólares anuales (INA):** Según la [INA (2025)](https://ina.com.mx/), el mercado de posventa automotriz en México suma **47,600 millones de dólares** (**35,400 millones** en refacciones y **12,200 millones** en servicios), destacando **partes eléctricas (19.3 %)**, **transmisiones (9.8 %)**, **interiores (9.1 %)**, **motor (8.0 %)** y **suspensión (6.7 %)**.
-* **Protección al consumidor en refacciones y talleres (PROFECO):** La [PROFECO (2025)](https://www.gob.mx/profeco) registra inconformidades recurrentes en talleres mecánicos y venta de autopartes por piezas inadecuadas o incompatibles y falta de comprobación de garantías.
-* **Complejidad visual de más de 9,000 clases (CVPR):** [Tafazzoli et al. (2017)](https://openaccess.thecvf.com/content_cvpr_2017_workshops/w9/html/Tafazzoli_A_Large_and_CVPR_2017_paper.html) documentaron en *VMMRdb* más de **9,000 combinaciones comerciales de marca, modelo y año** con alta similitud visual entre años consecutivos.
+* **Parque vehicular superior a 58 millones de unidades (INEGI):** De acuerdo con el registro de *Vehículos de Motor Registrados en Circulación (VMRC)* del [Instituto Nacional de Estadística y Geografía (INEGI, 2025)](https://www.inegi.org.mx/temas/vehiculos/), en México circulan más de **58 millones de vehículos**, lo que vuelve inviable la inspección física manual en retenes frente al flujo diario en calles y carreteras.
+* **Más de 100,000 robos vehiculares anuales (SESNSP):** Según las estadísticas de incidencia delictiva del [Secretariado Ejecutivo del Sistema Nacional de Seguridad Pública (SESNSP, 2025)](https://www.gob.mx/sesnsp), las fiscalías estatales registran anualmente más de **100,000 robos de vehículos** (sumando automóviles y motocicletas) y gestionan el **Registro Público Vehicular (REPUVE)** para su verificación jurídica.
+* **Recuperación de vehículos asegurados y ventana crítica (AMIS):** De acuerdo con el [Centro Estadístico de la AMIS (2025)](https://centroestadisticoamis.mx/) y reportes de [AMIS Prensa (2025)](https://amisprensa.org/), el sector asegurador registra alrededor de **60,000 a 63,000 vehículos asegurados robados al año**, con una tasa de recuperación histórica de apenas **42 % a 45 %**; la propia AMIS destaca que las **primeras 4 a 6 horas** posteriores al robo son determinantes antes de que se alteren o sobrepongan placas.
+* **Complejidad visual de más de 9,000 clases (CVPR):** En el ámbito científico, [Tafazzoli et al. (2017)](https://openaccess.thecvf.com/content_cvpr_2017_workshops/w9/html/Tafazzoli_A_Large_and_CVPR_2017_paper.html) documentaron en *VMMRdb* más de **9,000 combinaciones comerciales de marca, modelo y año**, demostrando que se requiere visión computacional especializada para distinguir automáticamente vehículos en vía pública.
 
-![Contexto del mercado de refacciones y autopartes en México](img/mercado_autopartes_mexico.png)
+![Contexto de robo vehicular y placas sobrepuestas en México](img/robo_placas_mexico.png)
 
 ```mermaid
 flowchart TD
-    A(["Foto del auto en taller, yonke o calle"]) --> B["Recepción en WhatsApp o mostrador"]
-    B --> C{"¿Método de identificación?"}
-    C -->|Revisión a ojo y memoria| D["Consultas manuales y duda entre años (15 a 40 min)"]
-    D --> E{"¿Año y generación correctos?"}
-    E -->|No: error en facelift o versión| F(["Compra de pieza incompatible y devolución costosa"])
-    C -->|Asistido con CHESSCAR| G[["Inferencia Top-5: Jordo23/vehicle-classifier"]]
-    G --> H["Cruce inmediato de compatibilidad y enlace de cotización"]
-    E -->|Sí| H
-    H --> I(["Venta rápida de refacción correcta y cliente satisfecho"])
+    A(["Vehículo cruza por cámara o punto de control"]) --> B["Sistema LPR lee la placa y consulta padrón (modelo y propietario)"]
+    B --> C{"¿Método de verificación?"}
+    C -->|Solo lectura de placa tradicional| D["Placa sin reporte de robo → paso libre aunque el auto sea otro"]
+    C -->|Corroboración visual con CHESSCAR| E[["Clasificación Top-3: Jordo23/vehicle-classifier"]]
+    E --> F{"¿El modelo registrado coincide con el Top 3?"}
+    F -->|Sí| G(["Coincidencia confirmada: circulación normal"])
+    F -->|No y confianza suficiente| H(["Discrepancia / posible fraude: señal preventiva al tránsito más cercano"])
 ```
 
 ---
 
 ## 2. Cómo se resuelve hoy
 
-Actualmente, deshuesaderos, refaccionarias y compradores recurren a procesos manuales, catálogos basados en número de serie o búsqueda libre en plataformas digitales. La siguiente tabla compara cuatro alternativas existentes y sus limitaciones:
+Actualmente, la verificación de placas y detección de inconsistencias vehiculares depende de lectores de caracteres sin validación visual, consultas manuales y operativos físicos. La siguiente tabla compara cuatro alternativas existentes y sus limitaciones:
 
 | Solución o alternativa existente | Tipo | Qué ofrece | Limitaciones principales |
 | :--- | :--- | :--- | :--- |
-| **1. Identificación "a ojo" y consultas por WhatsApp en deshuesaderos (yonkes)** | Proceso manual | El comprador o mecánico envía fotos del auto o la pieza dañada por WhatsApp y el encargado del yonke intenta reconocer el año de memoria o comparando físicamente en el patio. | **Lento, dependiente de una sola persona y propenso a error:** No escala ante decenas de mensajes diarios; confundir un año de transición (*facelift*) provoca enviar piezas que no embonan. |
-| **2. Catálogos por VIN o número de parte OEM (AutoZone / agencias)** | Consulta en base de datos | Al ingresar los 17 caracteres del VIN o el código grabado en la pieza original, arroja el catálogo exacto de reemplazos nuevos. | **Inoperante sin documento o con piezas borradas:** En un deshuesadero, en autos chocados o en ventas por foto en la calle no se tiene acceso al VIN ni a la tarjeta de circulación; además, el código OEM suele borrarse por corrosión o impacto. |
-| **3. Búsqueda directa en Mercado Libre o Facebook Marketplace** | Plataforma de comercio | Permite buscar refacciones por texto libre (ej. *"faro Jetta 2016"*) y comparar precios entre vendedores y desguaces locales. | **Asume que el usuario ya sabe el año exacto del auto:** Si el comprador o vendedor de Marketplace se equivoca en el año o generación al publicar o buscar, la plataforma muestra piezas incompatibles y dispara las devoluciones. |
-| **4. Sistemas profesionales de intercambio (Hollander Interchange)** | Software B2B extranjero | Bases de datos industriales de EE. UU. que mapean qué piezas usadas de un año son intercambiables con otros modelos. | **Costo elevado y barrera técnica:** Licencias costosas diseñadas para grandes desguaces estadounidenses en inglés, desconectadas del inventario cotidiano de refaccionarias y yonkes en México y Latinoamérica. |
+| **1. Arcos lectores de placas (LPR / ANPR) tradicionales** | Infraestructura vial óptica | Leen los caracteres de la matrícula mediante OCR y consultan en tiempo real si la placa tiene reporte de robo en bases gubernamentales. | **Ciegos ante placas sobrepuestas:** Si un auto robado porta la placa limpia de otro vehículo vigente, el arco no verifica si la carrocería física corresponde al modelo registrado y no dispara ninguna alerta. |
+| **2. Consulta manual de placa en portal REPUVE** | Consulta ciudadana / oficial | Permite revisar gratuitamente si una matrícula o NIV cuenta con reporte de robo o aseguramiento ministerial. | **No detecta clonación por foto sola:** Consultar únicamente por placa arroja un resultado limpio cuando las láminas pertenecen a otro automóvil legal; verificar el NIV físico requiere detener el vehículo. |
+| **3. Operativos y retenes físicos aleatorios de tránsito** | Supervisión presencial | Agentes de tránsito detienen vehículos para cotejar físicamente la tarjeta de circulación, las placas y el número de serie (NIV) en el tablero. | **Baja cobertura y altos costos:** Es imposible revisar manualmente una fracción significativa de los >58 millones de vehículos en circulación, además de generar demoras viales a ciudadanos sin irregularidades. |
+| **4. Plataformas cerradas de analítica vehicular para C5** | Software propietario B2G | Suites comerciales de videovigilancia que integran detección de marca y color junto con lectura de placas en centros de mando. | **Costo prohibitivo y cajas negras:** Licencias gubernamentales muy costosas por cámara, código cerrado sin posibilidad de auditoría académica y menor granularidad para distinguir años-modelo específicos. |
 
 ---
 
@@ -57,15 +55,15 @@ Actualmente, deshuesaderos, refaccionarias y compradores recurren a procesos man
 
 ### Qué hace mejor un modelo de IA
 
-Identificar marca, modelo y año a partir de una fotografía exterior es un problema clásico de **clasificación visual de grano fino (*fine-grained image classification*)**. Mientras que un cliente particular o un ayudante de taller puede confundir fácilmente dos años consecutivos de un sedán o camioneta, una Red Neuronal Convolucional (CNN) entrenada sobre cientos de miles de vehículos detecta patrones geométricos sutiles en la parrilla, faros, calaveras, molduras y caída del poste C.
+Corroborar si la carrocería de un automóvil coincide con la matrícula que porta es una tarea de **clasificación visual de grano fino (*fine-grained image classification*)**. Un operador en un centro de monitoreo que observa cientos de capturas por hora no puede recordar la silueta exacta de miles de modelos y generaciones; en cambio, una Red Neuronal Convolucional (CNN) especializada analiza en milisegundos rasgos discriminativos de parrilla, faros, calaveras y carrocería.
 
-El uso de IA procesa la fotografía en milisegundos, estandariza la respuesta y entrega una distribución de probabilidad mediante la función *Softmax* sobre las $K = 8,949$ clases del modelo:
+Al procesar la imagen, el modelo calcula una distribución de probabilidad mediante la función *Softmax* sobre las $K = 8,949$ clases entrenadas:
 
 $$
 P(y = c \mid x) = \frac{e^{z_c}}{\sum_{j=1}^{8949} e^{z_j}} \quad \text{para } c \in \{1, 2, \dots, 8949\}
 $$
 
-Al extraer el **Top 5 de predicciones**, el modelo alcanza una exactitud de **75 % a 80 %** (frente al $\approx 50\%$ en Top-1), reduciendo un catálogo de casi 9,000 vehículos a los 5 candidatos más probables con su porcentaje de confianza para verificar compatibilidad de autopartes y cotizar en un clic.
+Considerando que el modelo tiene una asertividad de **$\approx 50\%$ en su primera predicción (Top-1)** debido a la similitud entre años consecutivos y alcanza **$\approx 75\text{--}80\%$ en sus primeras opciones (Top-3 / Top-5)**, cruzar el modelo registrado en la placa contra las **3 etiquetas más probables (Top 3)** y aplicar un umbral de confianza reduce falsas alarmas manteniendo alta sensibilidad ante fraudes reales (por ejemplo, una placa registrada para un sedán puesta sobre una camioneta o una marca distinta).
 
 ### Comparación con modelos alternativos de Hugging Face
 
@@ -73,50 +71,50 @@ Evaluamos cuatro modelos abiertos en Hugging Face para seleccionar el motor visu
 
 | Modelo en Hugging Face | Parámetros y arquitectura | Licencia | Ventajas | Desventajas |
 | :--- | :--- | :--- | :--- | :--- |
-| **[`Jordo23/vehicle-classifier`](https://huggingface.co/Jordo23/vehicle-classifier)** *(Elegido)* | **$\approx 19\text{M}$** (EfficientNet-B4 · $\approx 38\ \text{MB}$ en FP16) | **MIT License** (comercial permitida) | Reconoce **8,949 clases** completas de Marca + Modelo + Año (entrenado en VMMRdb con ~280,000 fotos); muy ligero; incluye pesos PyTorch y ONNX. | Exactitud Top-1 de $\approx 50\%$ por similitud entre años (mitigada usando Top-5 de 75–80 %); requiere foto clara del vehículo completo o frontal/lateral. |
-| **[`zededa/resnet50-cars`](https://huggingface.co/zededa/resnet50-cars)** | **$\approx 25.6\text{M}$** (ResNet-50 · $\approx 94\ \text{MB}$) | **Apache-2.0** (comercial permitida) | Alta exactitud Top-1 ($89.39\%$) en su conjunto de prueba; exportado en ONNX. | **Solo cubre 196 clases** del dataset *Stanford Cars* (autos hasta 2012), insuficiente para la variedad de vehículos que llegan a refaccionarias y yonkes. |
-| **[`dima806/car_models_image_detection`](https://huggingface.co/dima806/car_models_image_detection)** | **$\approx 85.8\text{M}$** (ViT-Base · $\approx 343\ \text{MB}$) | **Apache-2.0** (comercial permitida) | Buena exactitud ($84.1\%$) para marca y línea general; integración directa con `transformers`. | **No identifica el año del vehículo** (solo $\approx 350$ clases de marca y modelo), dato crítico porque las piezas cambian entre generaciones; es $4.5\times$ más pesado. |
-| **[`Tanuj124/what-car-is-this-expanded`](https://huggingface.co/Tanuj124/what-car-is-this-expanded)** | **$\approx 4.45\text{M}$** (EfficientNet-B0) | **Non-commercial** (CC BY-NC 4.0) | Muy ligero y rápido en CPU; agrupa 346 clases de 42 fabricantes. | **Licencia no comercial** (impide cobrar suscripción a yonkes o comisiones por venta) y baja cobertura de años específicos. |
+| **[`Jordo23/vehicle-classifier`](https://huggingface.co/Jordo23/vehicle-classifier)** *(Elegido)* | **$\approx 19\text{M}$** (EfficientNet-B4 · $\approx 38\ \text{MB}$ en FP16) | **MIT License** (uso abierto permitido) | Reconoce **8,949 clases** completas de Marca + Modelo + Año (entrenado en VMMRdb con ~280,000 fotos); muy ligero y rápido para monitoreo. | Exactitud Top-1 de $\approx 50\%$ entre años consecutivos (se compensa evaluando el **Top 3** y aplicando umbral de confianza); sensible a tomas nocturnas u ocluidas. |
+| **[`zededa/resnet50-cars`](https://huggingface.co/zededa/resnet50-cars)** | **$\approx 25.6\text{M}$** (ResNet-50 · $\approx 94\ \text{MB}$) | **Apache-2.0** (uso abierto permitido) | Alta exactitud Top-1 ($89.39\%$) en su conjunto reducido; exportado en ONNX. | **Solo cubre 196 clases** del dataset *Stanford Cars* (autos hasta 2012), insuficiente para la variedad vehicular que circula actualmente. |
+| **[`dima806/car_models_image_detection`](https://huggingface.co/dima806/car_models_image_detection)** | **$\approx 85.8\text{M}$** (ViT-Base · $\approx 343\ \text{MB}$) | **Apache-2.0** (uso abierto permitido) | Buena exactitud ($84.1\%$) en marca y modelo general; compatible con `transformers`. | **No identifica el año del vehículo** (solo $\approx 350$ clases) y pesa $4.5\times$ más parámetros, elevando el costo de cómputo por cámara. |
+| **[`Tanuj124/what-car-is-this-expanded`](https://huggingface.co/Tanuj124/what-car-is-this-expanded)** | **$\approx 4.45\text{M}$** (EfficientNet-B0) | **Non-commercial** (CC BY-NC 4.0) | Muy compacto y veloz en CPU; cubre 346 clases de 42 fabricantes. | **Licencia restrictiva no comercial** y baja granularidad de años específicos para detectar cambios de generación en placas clonadas. |
 
 ![Comparativa de modelos de clasificación vehicular en Hugging Face](img/comparativa_modelos.png)
 
-Elegimos [`Jordo23/vehicle-classifier`](https://huggingface.co/Jordo23/vehicle-classifier) porque ofrece **45 veces más clases** con año específico que `zededa/resnet50-cars`, mantiene un peso compacto gracias a su arquitectura [EfficientNet-B4 (Tan & Le, 2019)](https://arxiv.org/abs/1905.11946) con entrada de $380 \times 380$ píxeles, y cuenta con licencia **MIT** apta para comercialización en el mercado de refacciones.
+Elegimos [`Jordo23/vehicle-classifier`](https://huggingface.co/Jordo23/vehicle-classifier) porque ofrece **45 veces más clases** que `zededa/resnet50-cars`, mantiene una entrada de alta resolución ($380 \times 380$ píxeles) con solo $\approx 19\text{M}$ de parámetros en [EfficientNet-B4 (Tan & Le, 2019)](https://arxiv.org/abs/1905.11946) y cuenta con licencia abierta **MIT**.
 
 ---
 
 ## 4. Usuarios y requisitos
 
-### Quién lo usará y modelo de negocio
-* **Dueños y vendedores de deshuesaderos (yonkes) y refaccionarias:** Reciben fotos de clientes o autos recién llegados para desarme y necesitan identificar rápidamente marca, modelo, año y compatibilidades sin perder tiempo contestando manualmente por WhatsApp.
-* **Talleres mecánicos y de hojalatería:** Necesitan confirmar la generación exacta de un vehículo en reparación para solicitar autopartes usadas o nuevas sin margen de error.
-* **Compradores particulares de autopartes:** Toman una foto a su carro o a un donador para cotizar directamente la pieza que buscan.
-* **Sostenibilidad comercial (modelo de negocio):** Suscripción mensual accesible para deshuesaderos y refaccionarias (gestión ágil de consultas e inventario) y/o comisión por referencia hacia enlaces de compra en plataformas como Mercado Libre o desguaces locales asociados.
+### Quién lo usará
+* **Operadores de centros de monitoreo vial (C4/C5):** Supervisan alertas generadas cuando un arco lector de placas detecta una discrepancia entre la matrícula y el automóvil fotografiado.
+* **Agentes de tránsito cercanos en campo:** Reciben la señal preventiva con los datos del vehículo registrado y las 3 predicciones de IA para realizar la inspección física del NIV/VIN.
+* **Auditores de control vehicular:** Revisan historiales estadísticos de falsos positivos y calidad de captura de cámaras.
 
 ### Lista de requisitos del sistema
-1. **RF-01 · Recepción y validación de imagen:** Aceptar fotografías en formato `JPG` o `PNG` y verificar que contengan tres canales de color (`RGB`).
-2. **RF-02 · Preprocesamiento a $380 \times 380$:** Redimensionar la imagen a $380 \times 380$ píxeles y normalizarla con los parámetros de ImageNet ($\mu = [0.485, 0.456, 0.406]$, $\sigma = [0.229, 0.224, 0.225]$).
-3. **RF-03 · Inferencia con `Jordo23/vehicle-classifier`:** Ejecutar el pase frontal en PyTorch (`timm`) u ONNX sobre las 8,949 clases del modelo.
-4. **RF-04 · Reporte del Top 5 y enlace de cotización:** Entregar las 5 predicciones más probables (`Marca Modelo Año`) decodificadas con `class_mapping.csv`, su porcentaje de confianza y un enlace sugerido de búsqueda de refacciones compatibles (p. ej. Mercado Libre o catálogo local).
-5. **RF-05 · Alerta de calidad fotográfica:** Emitir un aviso cuando la confianza sea baja por oclusión severa del choque, oscuridad o ángulo extremo, solicitando otra toma más amplia.
-6. **RNF-01 · Rendimiento en la nube:** Ejecutar cada inferencia en **menos de 3 segundos** dentro de Google Colab con GPU utilizando solo $\approx 38\ \text{MB}$ estimados para los pesos en $\text{FP16}$.
-7. **RNF-02 · Privacidad por diseño:** Procesar las imágenes en memoria volátil sin almacenar permanentemente fotografías ni metadatos de ubicación de los clientes.
+1. **RF-01 · Recepción de imagen y placa:** Aceptar fotografías (`JPG`/`PNG`) verificando canales `RGB`, junto con la matrícula detectada por el sistema LPR (o simulada en el prototipo).
+2. **RF-02 · Consulta de datos asociados a la placa:** Mostrar la marca, el modelo, el año y el propietario asociados a la placa en el padrón (usando datos ficticios/simulados en `app.py` por privacidad).
+3. **RF-03 · Preprocesamiento a $380 \times 380$:** Redimensionar y normalizar la fotografía con las medias y desviaciones de ImageNet.
+4. **RF-04 · Clasificación Top 3 con `Jordo23/vehicle-classifier`:** Calcular probabilidades con `torch.softmax` y devolver las **3 etiquetas más probables** con su porcentaje de confianza.
+5. **RF-05 · Corroboración y señal preventiva al tránsito:** Comparar el modelo registrado en la placa contra el Top 3 detectado; si hay discrepancia y se supera el umbral mínimo de confianza, emitir una **alerta preventiva al tránsito más cercano**.
+6. **RF-06 · Filtro de calidad fotográfica:** Si la confianza es inferior al umbral mínimo (foto oscura, borrosa u ocluida), evitar alertas falsas y solicitar revisión manual.
+7. **RNF-01 · Respuesta ágil:** Ejecutar el preprocesamiento, inferencia y cruce en **menos de 3 segundos** con pesos estimados de $\approx 38\ \text{MB}$ ($\text{FP16}$).
+8. **RNF-02 · Privacidad por diseño:** Procesar imágenes en memoria volátil, eliminar metadatos EXIF y restringir la consulta de propietarios reales exclusivamente a autoridades facultadas.
 
 ---
 
 ## 5. Impacto ético
 
-Sustentamos nuestro análisis ético en la encíclica ***Magnifica Humanitas: Sobre la custodia de la persona humana en el tiempo de la inteligencia artificial***, analizada por académicos de la [Universidad Iberoamericana León (2025)](https://www.iberoleon.mx/articulo/reflexionan-en-ibero-leon-sobre-inteligencia-artificial-y-humanismo-a-partir-de-la-enciclica-magnifica-humanitas-1780438257) y de la [IBERO Ciudad de México (2025)](https://prensa.ibero.mx/es-MX/nota/dignidad-frente-al-algoritmo-el-llamado-del-papa-a-frenar-el-monopolio-de-la-ia), la cual subraya que la tecnología nunca es neutral y debe ponerse al servicio del bien común y la dignidad de las personas.
+Fundamentamos este análisis en la encíclica ***Magnifica Humanitas: Sobre la custodia de la persona humana en el tiempo de la inteligencia artificial***, reflexionada en la [Universidad Iberoamericana León (2025)](https://www.iberoleon.mx/articulo/reflexionan-en-ibero-leon-sobre-inteligencia-artificial-y-humanismo-a-partir-de-la-enciclica-magnifica-humanitas-1780438257) y en la [IBERO Ciudad de México (2025)](https://prensa.ibero.mx/es-MX/nota/dignidad-frente-al-algoritmo-el-llamado-del-papa-a-frenar-el-monopolio-de-la-ia), que advierte sobre el peligro de convertir la tecnología en un instrumento de vigilancia o de delegar en algoritmos decisiones que afectan la libertad y derechos de las personas.
 
-1. **Privacidad y prevención del mercado ilícito:** Las fotos tomadas en la calle o talleres pueden incluir placas, rostros y metadatos **EXIF** (GPS), además del riesgo de facilitar la venta de piezas provenientes de robo de vehículos. Para mitigarlo, **CHESSCAR** elimina metadatos EXIF al convertir la foto a un tensor RGB, descarta la imagen tras la consulta y se enfoca en negocios establecidos recomendando verificar la procedencia legal (REPUVE / factura de salvamento).
-2. **Sesgos heredados y a quién perjudicarían:** El dataset [**VMMRdb**](https://github.com/faezetta/VMMRdb) fue recolectado en Estados Unidos (modelos 1950–2016), heredando un **sesgo geográfico y socioeconómico**: subcompactos comunes en México (*Nissan Tsuru*, *Chevrolet Chevy*, *VW Pointer*) o autos muy golpeados presentan menor exactitud. Esto perjudicaría a **talleres pequeños y propietarios de autos económicos o antiguos** si no hubiera revisión humana.
-3. **Quién responde si se equivoca:** Acorde con *Magnifica Humanitas*, la responsabilidad nunca recae en la máquina. **CHESSCAR** opera bajo supervisión humana (*human-in-the-loop*) entregando un **Top 5 orientativo**. El **refaccionario, mecánico o comprador** valida físicamente la pieza y el establecimiento vendedor responde ante garantías conforme a [PROFECO](https://www.gob.mx/profeco).
-4. **Costo energético de la infraestructura:** Elegimos **EfficientNet-B4** ($\approx 19\text{M}$ parámetros, $\approx 38\ \text{MB}$ en pesos FP16) bajo demanda en Google Colab con GPU NVIDIA T4 ($70\ \text{W}$ TDP), en lugar de modelos multimodales gigantes. Con $\approx 0.02\ \text{s}$ por inferencia, el consumo estimado es mínimo:
+1. **Privacidad de los datos y vigilancia:** Vincular placas vehiculares con nombres de propietarios involucra datos personales sensibles protegidos por la LFPDPPP, y las fotos pueden captar rostros o coordenadas GPS (EXIF). Para mitigarlo, nuestro prototipo `app.py` emplea únicamente un **padrón simulado ficticio**, descarta la fotografía tras clasificarla sin almacenarla y plantea que cualquier integración real opere bajo autorización legal exclusiva de corporaciones de tránsito, nunca para vigilancia masiva indiscriminada ni uso comercial privado.
+2. **Sesgos heredados y falsos positivos:** El dataset [**VMMRdb**](https://github.com/faezetta/VMMRdb) proviene de Estados Unidos (modelos 1950–2016). Por ello, modelos subcompactos muy comunes en México (*Nissan Tsuru*, *Chevrolet Chevy*, *VW Pointer*), vehículos recientes o fotos nocturnas presentan menor asertividad. Si el sistema emitiera sanciones automáticas ante una clasificación fallida ($\approx 50\%$ Top-1), **perjudicaría injustamente a conductores de autos económicos, antiguos o modificados**, provocándoles detenciones o molestias innecesarias.
+3. **Quién responde si se equivoca (*human-in-the-loop*):** Siguiendo a *Magnifica Humanitas*, ninguna máquina puede imputar delitos ni sustituir el juicio humano. Por eso **CHESSCAR** aplica un umbral de confianza y envía únicamente una **señal preventiva** al tránsito más cercano: el agente de tránsito y el centro de monitoreo verifican visualmente el automóvil y corroboran físicamente el NIV/VIN y tarjeta de circulación antes de cualquier medida legal, recayendo la responsabilidad institucional en la autoridad vial competente.
+4. **Costo energético de la infraestructura:** Frente a modelos de visión gigantes, **EfficientNet-B4** ($\approx 19\text{M}$ parámetros, $\approx 38\ \text{MB}$ estimados en FP16) requiere en una GPU NVIDIA T4 ($70\ \text{W}$ TDP) aproximadamente $\approx 0.02\ \text{s}$ por imagen, con un consumo mínimo estimado por consulta:
 
 $$
 E_{\text{inferencia}} \approx 70\ \text{W} \times 0.02\ \text{s} = 1.4\ \text{Joules} \approx 3.89 \times 10^{-7}\ \text{kWh}
 $$
 
-Al reutilizar un modelo preentrenado abierto en lugar de entrenar desde cero sobre las 280,000 imágenes de VMMRdb, evitamos emisiones innecesarias de $\text{CO}_2$, demostrando que es posible impulsar negocios locales con modelos ligeros y sostenibles.
+Al reutilizar pesos abiertos preentrenados sin entrenar desde cero sobre las 280,000 fotos de VMMRdb, se reduce drásticamente la huella energética del proyecto.
 
 ---
 
@@ -127,10 +125,11 @@ Al reutilizar un modelo preentrenado abierto en lugar de entrenar desde cero sob
 3. **Tafazzoli, F.** (2017). *VMMRdb: Vehicle Make and Model Recognition Database*. GitHub. [https://github.com/faezetta/VMMRdb](https://github.com/faezetta/VMMRdb)
 4. **Tan, M., & Le, Q. V.** (2019). *EfficientNet: Rethinking Model Scaling for Convolutional Neural Networks*. ICML / arXiv. [https://arxiv.org/abs/1905.11946](https://arxiv.org/abs/1905.11946)
 5. **Instituto Nacional de Estadística y Geografía (INEGI).** (2025). *Parque Vehicular: Vehículos de motor registrados en circulación en México*. [https://www.inegi.org.mx/temas/vehiculos/](https://www.inegi.org.mx/temas/vehiculos/)
-6. **Industria Nacional de Autopartes (INA).** (2025). *Estadísticas del mercado de autopartes y posventa (Aftermarket) en México*. [https://ina.com.mx/](https://ina.com.mx/)
-7. **Procuraduría Federal del Consumidor (PROFECO).** (2025). *Derechos del consumidor en talleres mecánicos, refacciones y servicios automotrices*. Gobierno de México. [https://www.gob.mx/profeco](https://www.gob.mx/profeco)
-8. **Universidad Iberoamericana León.** (2025). *Reflexionan en Ibero León sobre Inteligencia Artificial y Humanismo a partir de la encíclica Magnifica Humanitas*. [https://www.iberoleon.mx/articulo/reflexionan-en-ibero-leon-sobre-inteligencia-artificial-y-humanismo-a-partir-de-la-enciclica-magnifica-humanitas-1780438257](https://www.iberoleon.mx/articulo/reflexionan-en-ibero-leon-sobre-inteligencia-artificial-y-humanismo-a-partir-de-la-enciclica-magnifica-humanitas-1780438257)
-9. **Universidad Iberoamericana Ciudad de México.** (2025). *Dignidad frente al algoritmo: el llamado del Papa a frenar el monopolio de la IA (Magnifica Humanitas)*. [https://prensa.ibero.mx/es-MX/nota/dignidad-frente-al-algoritmo-el-llamado-del-papa-a-frenar-el-monopolio-de-la-ia](https://prensa.ibero.mx/es-MX/nota/dignidad-frente-al-algoritmo-el-llamado-del-papa-a-frenar-el-monopolio-de-la-ia)
-10. **ZEDEDA.** (2024). *ResNet50 - Stanford Cars Classification (`zededa/resnet50-cars`)*. Hugging Face. [https://huggingface.co/zededa/resnet50-cars](https://huggingface.co/zededa/resnet50-cars)
-11. **Dima806.** (2024). *Car Models Image Detection ViT (`dima806/car_models_image_detection`)*. Hugging Face. [https://huggingface.co/dima806/car_models_image_detection](https://huggingface.co/dima806/car_models_image_detection)
-12. **Tanuj124.** (2025). *What Car Is This Expanded (`Tanuj124/what-car-is-this-expanded`)*. Hugging Face. [https://huggingface.co/Tanuj124/what-car-is-this-expanded](https://huggingface.co/Tanuj124/what-car-is-this-expanded)
+6. **Secretariado Ejecutivo del Sistema Nacional de Seguridad Pública (SESNSP).** (2025). *Incidencia delictiva y Registro Público Vehicular (REPUVE)*. Gobierno de México. [https://www.gob.mx/sesnsp](https://www.gob.mx/sesnsp)
+7. **Asociación Mexicana de Instituciones de Seguros (AMIS).** (2025). *Centro Estadístico del Sector Asegurador: Reporte de robo y recuperación de vehículos*. [https://centroestadisticoamis.mx/](https://centroestadisticoamis.mx/)
+8. **Asociación Mexicana de Instituciones de Seguros (AMIS Prensa).** (2025). *Estadísticas sobre robo de vehículos asegurados y recuperación oportuna*. [https://amisprensa.org/](https://amisprensa.org/)
+9. **Universidad Iberoamericana León.** (2025). *Reflexionan en Ibero León sobre Inteligencia Artificial y Humanismo a partir de la encíclica Magnifica Humanitas*. [https://www.iberoleon.mx/articulo/reflexionan-en-ibero-leon-sobre-inteligencia-artificial-y-humanismo-a-partir-de-la-enciclica-magnifica-humanitas-1780438257](https://www.iberoleon.mx/articulo/reflexionan-en-ibero-leon-sobre-inteligencia-artificial-y-humanismo-a-partir-de-la-enciclica-magnifica-humanitas-1780438257)
+10. **Universidad Iberoamericana Ciudad de México.** (2025). *Dignidad frente al algoritmo: el llamado del Papa a frenar el monopolio de la IA (Magnifica Humanitas)*. [https://prensa.ibero.mx/es-MX/nota/dignidad-frente-al-algoritmo-el-llamado-del-papa-a-frenar-el-monopolio-de-la-ia](https://prensa.ibero.mx/es-MX/nota/dignidad-frente-al-algoritmo-el-llamado-del-papa-a-frenar-el-monopolio-de-la-ia)
+11. **ZEDEDA.** (2024). *ResNet50 - Stanford Cars Classification (`zededa/resnet50-cars`)*. Hugging Face. [https://huggingface.co/zededa/resnet50-cars](https://huggingface.co/zededa/resnet50-cars)
+12. **Dima806.** (2024). *Car Models Image Detection ViT (`dima806/car_models_image_detection`)*. Hugging Face. [https://huggingface.co/dima806/car_models_image_detection](https://huggingface.co/dima806/car_models_image_detection)
+13. **Tanuj124.** (2025). *What Car Is This Expanded (`Tanuj124/what-car-is-this-expanded`)*. Hugging Face. [https://huggingface.co/Tanuj124/what-car-is-this-expanded](https://huggingface.co/Tanuj124/what-car-is-this-expanded)
