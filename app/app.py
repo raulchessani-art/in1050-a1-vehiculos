@@ -207,30 +207,36 @@ def _normalizar_texto(texto: str) -> str:
     return " ".join(texto.lower().replace("-", " ").split())
 
 
-def _extraer_anio(tokens: list[str]) -> str | None:
-    for t in tokens:
-        if len(t) == 4 and t.isdigit():
-            return t
+def _extraer_anio(texto: str) -> int | None:
+    """Extrae el año-modelo de 4 dígitos de una etiqueta vehicular si existe."""
+    for token in _normalizar_texto(texto).split():
+        if token.isdigit() and len(token) == 4:
+            return int(token)
     return None
 
 
-def _coincide_en_top3(modelo_registrado: str, etiquetas_top3: list[str]) -> str | None:
-    """Verifica si marca, modelo y año (cuando se especifica) coinciden en el Top 3."""
-    tokens = _normalizar_texto(modelo_registrado).split()
-    anio_reg = _extraer_anio(tokens)
-    palabras_reg = [t for t in tokens if t != anio_reg]
-    if not palabras_reg:
+def _coincide_en_top3(
+    modelo_registrado: str, etiquetas_top3: list[str], tolerancia_anios: int = 1
+) -> str | None:
+    """Verifica si marca, modelo y año (±1 año por similitud de generación) coinciden en Top 3."""
+    tokens_norm = _normalizar_texto(modelo_registrado).split()
+    tokens_texto = [t for t in tokens_norm if not (t.isdigit() and len(t) == 4)]
+    if not tokens_texto:
         return None
-    marca = palabras_reg[0]
-    submodelo = palabras_reg[1:]
+
+    anio_reg = _extraer_anio(modelo_registrado)
+    marca = tokens_texto[0]
+    submodelo = tokens_texto[1:]
+
     for etiqueta in etiquetas_top3:
         et_norm = _normalizar_texto(etiqueta)
-        et_tokens = et_norm.split()
-        anio_et = _extraer_anio(et_tokens)
-        if marca in et_norm and (not submodelo or any(tok in et_norm for tok in submodelo)):
-            if anio_reg is not None and anio_et != anio_reg:
+        if not (marca in et_norm and (not submodelo or any(tok in et_norm for tok in submodelo))):
+            continue
+        if anio_reg is not None:
+            anio_et = _extraer_anio(etiqueta)
+            if anio_et is not None and abs(anio_reg - anio_et) > tolerancia_anios:
                 continue
-            return etiqueta
+        return etiqueta
     return None
 
 
@@ -717,4 +723,4 @@ with gr.Blocks(
     )
 
 if __name__ == "__main__":
-    demo.launch(share = True)
+    demo.launch()
