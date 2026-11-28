@@ -207,16 +207,29 @@ def _normalizar_texto(texto: str) -> str:
     return " ".join(texto.lower().replace("-", " ").split())
 
 
+def _extraer_anio(tokens: list[str]) -> str | None:
+    for t in tokens:
+        if len(t) == 4 and t.isdigit():
+            return t
+    return None
+
+
 def _coincide_en_top3(modelo_registrado: str, etiquetas_top3: list[str]) -> str | None:
-    """Verifica si la marca y palabras clave del modelo registrado aparecen en el Top 3."""
-    tokens_reg = [t for t in _normalizar_texto(modelo_registrado).split() if not t.isdigit()]
-    if not tokens_reg:
+    """Verifica si marca, modelo y año (cuando se especifica) coinciden en el Top 3."""
+    tokens = _normalizar_texto(modelo_registrado).split()
+    anio_reg = _extraer_anio(tokens)
+    palabras_reg = [t for t in tokens if t != anio_reg]
+    if not palabras_reg:
         return None
-    marca = tokens_reg[0]
-    submodelo = tokens_reg[1:]
+    marca = palabras_reg[0]
+    submodelo = palabras_reg[1:]
     for etiqueta in etiquetas_top3:
         et_norm = _normalizar_texto(etiqueta)
+        et_tokens = et_norm.split()
+        anio_et = _extraer_anio(et_tokens)
         if marca in et_norm and (not submodelo or any(tok in et_norm for tok in submodelo)):
+            if anio_reg is not None and anio_et != anio_reg:
+                continue
             return etiqueta
     return None
 
@@ -704,4 +717,4 @@ with gr.Blocks(
     )
 
 if __name__ == "__main__":
-    demo.launch()
+    demo.launch(share = True)
