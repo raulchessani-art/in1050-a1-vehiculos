@@ -4,6 +4,16 @@ import torch
 import torch.nn as nn
 import torch.nn.functional as F
 from transformers.utils.hub import cached_file
+from pathlib import Path
+
+# Fotografías de ejemplo ubicadas junto a app.py
+CARPETA_EJEMPLOS = Path(__file__).resolve().parent / "ejemplos"
+imagenes_ejemplo = [
+    [str(archivo)]
+    for archivo in sorted(CARPETA_EJEMPLOS.iterdir())
+    if archivo.is_file()
+    and archivo.suffix.lower() in {".jpg", ".jpeg", ".png", ".webp"}
+] if CARPETA_EJEMPLOS.is_dir() else []
 
 MODEL_ID = "Jordo23/vehicle-classifier"
 CHECKPOINT_FILENAME = "vehicle_classifier.pth"
@@ -213,17 +223,36 @@ def _normalizar_texto(texto: str) -> str:
     return " ".join(texto.lower().replace("-", " ").split())
 
 
-def _coincide_en_top3(modelo_registrado: str, etiquetas_top3: list[str]) -> str | None:
-    """Verifica si la marca y palabras clave del modelo registrado aparecen en el Top 3."""
-    tokens_reg = [t for t in _normalizar_texto(modelo_registrado).split() if not t.isdigit()]
-    if not tokens_reg:
+def _extraer_anio(texto: str) -> int | None:
+    """Extrae el año-modelo de 4 dígitos de una etiqueta vehicular si existe."""
+    for token in _normalizar_texto(texto).split():
+        if token.isdigit() and len(token) == 4:
+            return int(token)
+    return None
+
+
+def _coincide_en_top3(
+    modelo_registrado: str, etiquetas_top3: list[str], tolerancia_anios: int = 1
+) -> str | None:
+    """Verifica si marca, modelo y año (±1 año por similitud de generación) coinciden en Top 3."""
+    tokens_norm = _normalizar_texto(modelo_registrado).split()
+    tokens_texto = [t for t in tokens_norm if not (t.isdigit() and len(t) == 4)]
+    if not tokens_texto:
         return None
-    marca = tokens_reg[0]
-    submodelo = tokens_reg[1:]
+
+    anio_reg = _extraer_anio(modelo_registrado)
+    marca = tokens_texto[0]
+    submodelo = tokens_texto[1:]
+
     for etiqueta in etiquetas_top3:
         et_norm = _normalizar_texto(etiqueta)
-        if marca in et_norm and (not submodelo or any(tok in et_norm for tok in submodelo)):
-            return etiqueta
+        if not (marca in et_norm and (not submodelo or any(tok in et_norm for tok in submodelo))):
+            continue
+        if anio_reg is not None:
+            anio_et = _extraer_anio(etiqueta)
+            if anio_et is not None and abs(anio_reg - anio_et) > tolerancia_anios:
+                continue
+        return etiqueta
     return None
 
 
@@ -370,10 +399,10 @@ def verificar_placa_y_vehiculo(
         <div class="verdict-card verdict-ok">
             <div class="verdict-header">
                 <span class="verdict-badge badge-ok">SIN ANOMALÍA</span>
-                <strong>Coincidencia confirmada con el padrón</strong>
+                <strong>Coincidencia visual con el padrón</strong>
             </div>
             <p>La identificación visual (<strong>{_escapar_html(coincidencia)}</strong>) coincide con el modelo registrado para la placa <strong>{_escapar_html(placa_codigo)}</strong> (<strong>{_escapar_html(vehiculo_registrado)}</strong>).</p>
-            <div class="verdict-action"><strong>Estado en {_escapar_html(zona_lpr)}:</strong> Circulación verificada sin indicio de placa sobrepuesta.</div>
+            <div class="verdict-action"><strong>Estado en {_escapar_html(zona_lpr)}:</strong> Sin discrepancia visual detectada; no acredita la identidad del vehículo.</div>
         </div>
         """
     else:
@@ -381,11 +410,11 @@ def verificar_placa_y_vehiculo(
         dictamen_html = f"""
         <div class="verdict-card verdict-alert">
             <div class="verdict-header">
-                <span class="verdict-badge badge-alert">ALERTA ENVIADA A TRÁNSITO</span>
+                <span class="verdict-badge badge-alert">ALERTA SIMULADA A TRÁNSITO</span>
                 <strong>Discrepancia detectada · Posible placa sobrepuesta</strong>
             </div>
             <p>El vehículo observado por la IA (<strong>{_escapar_html(etiquetas_top3[0])}</strong>) <strong>no coincide</strong> con el modelo registrado en la placa <strong>{_escapar_html(placa_codigo)}</strong> (<strong>{_escapar_html(vehiculo_registrado)}</strong>).</p>
-            <div class="verdict-action"><strong>Señal preventiva enviada:</strong> Notificación despachada desde <strong>{_escapar_html(zona_lpr)}</strong> hacia <strong>{_escapar_html(unidad_transito)}</strong> para inspección física del <strong>NIV/VIN</strong> y tarjeta de circulación.</div>
+            <div class="verdict-action"><strong>Señal preventiva simulada:</strong> Notificación simulada desde <strong>{_escapar_html(zona_lpr)}</strong> hacia <strong>{_escapar_html(unidad_transito)}</strong> para inspección física del <strong>NIV/VIN</strong> y tarjeta de circulación.</div>
         </div>
         """
 
@@ -576,9 +605,9 @@ with gr.Blocks(
         """
         <div class="hero-banner">
             <h1>CHESSCAR · Verificación Anti-Fraude de Placas</h1>
-            <p>Corrobora mediante visión computacional (Top 3) si el vehículo fotografiado corresponde al modelo y propietario registrados para su placa. Ante una discrepancia, despacha una alerta preventiva a la unidad de tránsito más cercana.</p>
+            <p>Corrobora mediante visión computacional (Top 3) si el vehículo fotografiado corresponde al modelo registrado para su placa. Ante una discrepancia, simula una alerta preventiva a la unidad de tránsito correspondiente.</p>
             <div class="hero-badges">
-                <span class="hero-badge">Top 3 IA (~50% Top-1)</span>
+                <span class="hero-badge">Top 3 IA</span>
                 <span class="hero-badge">Cruce Placa vs. Vehículo</span>
                 <span class="hero-badge">Alerta Preventiva a Tránsito</span>
                 <span class="hero-badge">Padrón Simulado (Demo)</span>
@@ -595,6 +624,17 @@ with gr.Blocks(
                 sources=["upload", "webcam", "clipboard"],
                 height=300,
             )
+            if imagenes_ejemplo:
+                gr.Examples(
+                    examples=imagenes_ejemplo,
+                    inputs=[imagen_input],
+                    label="Selecciona una fotografía de ejemplo",
+                    examples_per_page=6,
+                    cache_examples=False,
+                )
+            else:
+                gr.Markdown("No hay fotografías disponibles en la carpeta ejemplos/.")
+
             placa_input = gr.Dropdown(
                 choices=OPCIONES_PLACA,
                 value=OPCIONES_PLACA[0],
@@ -699,6 +739,16 @@ with gr.Blocks(
         fn=limpiar_bitacora,
         inputs=None,
         outputs=[estado_bitacora, tabla_bitacora],
+    )
+
+    gr.Markdown(
+        "### Mitigación ética y uso responsable de la IA\n\n"
+        "- El padrón vehicular es simulado y no contiene datos personales reales.\n"
+        "- El modelo puede presentar errores y sesgos.\n"
+        "- Las predicciones de baja confianza requieren revisión humana.\n"
+        "- Una discrepancia no constituye evidencia definitiva de fraude.\n"
+        "- Las alertas son simuladas y no generan sanciones reales.\n"
+        "- Toda decisión requiere una verificación humana independiente."
     )
 
     gr.HTML(
