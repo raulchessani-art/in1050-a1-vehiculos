@@ -7,6 +7,47 @@
 
 ![Arquitectura operativa del sistema CHESSCAR](docs/img/flujo_chesscar.png)
 
+## La app
+
+* **Space en Hugging Face (ZeroGPU):** [https://huggingface.co/spaces/USUARIO/NOMBRE](https://huggingface.co/spaces/USUARIO/NOMBRE) *(reemplazar con la URL real del Space publicado)*
+
+![Captura de la app CHESSCAR](docs/img/captura_app.png)
+
+### Cómo correr la app en local
+
+1. Clona el repositorio y entra a la carpeta del proyecto:
+   ```bash
+   git clone https://github.com/raulchessani-art/in1050-a1-vehiculos.git
+   cd in1050-a1-vehiculos
+   ```
+2. Crea un entorno virtual y actívalo según tu sistema operativo:
+   ```bash
+   python -m venv .venv
+   ```
+   * **Windows (PowerShell):**
+     ```powershell
+     .\.venv\Scripts\Activate.ps1
+     ```
+   * **Windows (Git Bash):**
+     ```bash
+     source .venv/Scripts/activate
+     ```
+   * **macOS / Linux:**
+     ```bash
+     source .venv/bin/activate
+     ```
+3. Instala las dependencias base del Space y agrega `gradio` y `spaces` (la receta `app/requirements.txt` omite `gradio` porque Hugging Face Spaces lo gestiona por separado):
+   ```bash
+   pip install -r app/requirements.txt
+   pip install gradio spaces
+   ```
+4. Ejecuta la aplicación desde la carpeta `app/`:
+   ```bash
+   cd app
+   python app.py
+   ```
+   *(También puedes iniciarla desde la raíz del repositorio con `python app/app.py`.)*
+
 ## 2. Equipo
 
 | Nombre completo | Papel en el proyecto | Ficha individual |
@@ -59,9 +100,9 @@ $$
 
 En precisión simple ($\text{FP32}$, $4\ \text{bytes}$ por parámetro), la misma estimación corresponde a aproximadamente $76\ \text{MB}$ para los pesos. Estas cifras no representan toda la RAM o VRAM necesaria para ejecutar el modelo: también se requiere memoria para las imágenes de entrada, las activaciones intermedias y el entorno de ejecución. El tamaño del checkpoint en disco es una medida distinta.
 
-* **Dónde correrá el modelo:** En **Google Colab con GPU** y/o **nodo local de monitoreo vial** (`app.py` con PyTorch).
-* **Por qué:** Permite ejecutar inferencias rápidas en un entorno compartido de Python, PyTorch, `transformers` y Gradio sin exigir servidores de alto costo, facilitando la integración con cámaras LPR y la validación del prototipo académico.
-* **Validación pendiente:** En el Parcial III se medirá el uso máximo de memoria y el tiempo de inferencia, documentando el hardware, la precisión utilizada y el tamaño del lote. Los $38\ \text{MB}$ son una estimación de los pesos en FP16; todavía no se ha medido el consumo total ni la velocidad bajo carga continua.
+* **Dónde correrá el modelo:** En **Hugging Face Spaces con ZeroGPU** (despliegue público de `app/app.py` con Gradio y `@spaces.GPU`), además de soporte para ejecución en **Google Colab con GPU** y **nodo local de monitoreo vial** (CPU o GPU con PyTorch).
+* **Por qué:** ZeroGPU asigna GPU bajo demanda únicamente durante la inferencia (`clasificar`), manteniendo el modelo en CPU al iniciar y permitiendo ejecutar el prototipo en internet sin servidores dedicados de alto costo. En entorno local, Python, PyTorch, `transformers`, `gradio` y `spaces` facilitan pruebas reproducibles e integración con cámaras LPR.
+* **Validación pendiente:** Documentar las mediciones de uso máximo de memoria y tiempo de inferencia bajo carga continua en ZeroGPU y en hardware local, especificando precisión y tamaño de lote. Los $38\ \text{MB}$ son una estimación de los pesos en FP16; todavía no se ha medido el consumo total en ejecución continua.
 
 ## 8. Riesgo ético
 
@@ -82,10 +123,10 @@ A partir de la retroalimentación recibida en la Fase 1 y la definición final d
 
 Lista de tareas de consolidación para el **Parcial III**:
 
-- [x] Implementar `app.py` con Gradio, `transformers` y `torch` cargando `Jordo23/vehicle-classifier` y la función `clasificar(imagen)` (Top 3).
-- [ ] Integrar y calibrar el módulo de cruce automático **placa vs. Top 3** con padrón simulado y envío de alerta preventiva al tránsito cercano en `app.py`.
-- [ ] Calibrar el umbral mínimo de confianza para evitar falsas alertas en fotografías nocturnas, borrosas o con ángulos extremos.
-- [ ] Ejecutar pruebas experimentales en Google Colab / entorno local con fotografías reales de vehículos para medir latencia, memoria y tasa de acierto Top 3 antes de la presentación final.
+- [x] Implementar `app/app.py` con Gradio, `transformers` y `torch` cargando `Jordo23/vehicle-classifier` y la función `clasificar(imagen)` (Top 3).
+- [x] Integrar el módulo de cruce automático **placa vs. Top 3** con padrón simulado, semáforo de alertas, bitácora de sesión y envío de alerta preventiva al tránsito cercano en `app/app.py`.
+- [x] Adaptar `app/app.py` para **Hugging Face Spaces (ZeroGPU)** con `spaces`, `@spaces.GPU`, carga inicial en CPU y ejemplos interactivos en un clic (`app/ejemplos/`).
+- [ ] Calibrar el umbral mínimo de confianza y validar latencia, memoria y tasa de acierto Top 3 en pruebas con fotografías reales en ZeroGPU y entorno local antes de la exposición final.
 
 ## 11. Referencias
 
