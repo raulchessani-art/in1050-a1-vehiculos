@@ -9,7 +9,7 @@
 
 ## La app
 
-* **Space en Hugging Face (ZeroGPU):** [https://huggingface.co/spaces/USUARIO/NOMBRE](https://huggingface.co/spaces/USUARIO/NOMBRE) *(reemplazar con la URL real del Space publicado)*
+* **Space en Hugging Face (ZeroGPU):** [https://huggingface.co/spaces/LegionAlloy390/in1050-a1-vehiculos](https://huggingface.co/spaces/LegionAlloy390/in1050-a1-vehiculos) *(reemplazar con la URL real del Space publicado)*
 
 ![Captura de la app CHESSCAR](docs/img/captura_app.png)
 
