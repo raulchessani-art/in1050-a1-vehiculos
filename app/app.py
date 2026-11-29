@@ -1,19 +1,15 @@
+import inspect
+from pathlib import Path
+
 import gradio as gr
 import spaces
 import torch
 import torch.nn as nn
 import torch.nn.functional as F
 from transformers.utils.hub import cached_file
-from pathlib import Path
 
 # Fotografías de ejemplo ubicadas junto a app.py
 CARPETA_EJEMPLOS = Path(__file__).resolve().parent / "ejemplos"
-imagenes_ejemplo = [
-    [str(archivo)]
-    for archivo in sorted(CARPETA_EJEMPLOS.iterdir())
-    if archivo.is_file()
-    and archivo.suffix.lower() in {".jpg", ".jpeg", ".png", ".webp"}
-] if CARPETA_EJEMPLOS.is_dir() else []
 
 MODEL_ID = "Jordo23/vehicle-classifier"
 CHECKPOINT_FILENAME = "vehicle_classifier.pth"
@@ -590,22 +586,29 @@ CUSTOM_CSS = """
 """
 
 
-with gr.Blocks(
-    title="CHESSCAR · Verificación Vehicular Anti-Fraude",
-    theme=gr.themes.Soft(
-        primary_hue="blue",
-        secondary_hue="slate",
-        neutral_hue="slate",
-    ),
-    css=CUSTOM_CSS,
-) as demo:
+THEME = gr.themes.Soft(
+    primary_hue="blue",
+    secondary_hue="slate",
+    neutral_hue="slate",
+)
+_LAUNCH_PARAMS = inspect.signature(gr.Blocks.launch).parameters
+_BLOCKS_KWARGS = {"title": "CHESSCAR · Verificación Vehicular Anti-Fraude"}
+_LAUNCH_KWARGS = {}
+if "theme" in _LAUNCH_PARAMS:
+    _LAUNCH_KWARGS["theme"] = THEME
+    _LAUNCH_KWARGS["css"] = CUSTOM_CSS
+else:
+    _BLOCKS_KWARGS["theme"] = THEME
+    _BLOCKS_KWARGS["css"] = CUSTOM_CSS
+
+with gr.Blocks(**_BLOCKS_KWARGS) as demo:
     estado_bitacora = gr.State([])
 
     gr.HTML(
         """
         <div class="hero-banner">
-            <h1>CHESSCAR · Verificación Anti-Fraude de Placas</h1>
-            <p>Corrobora mediante visión computacional (Top 3) si el vehículo fotografiado corresponde al modelo registrado para su placa. Ante una discrepancia, simula una alerta preventiva a la unidad de tránsito correspondiente.</p>
+            <h1>CHESSCAR · Verificación Vehicular Anti-Fraude</h1>
+            <p>Herramienta de apoyo para <strong>operadores de centros de monitoreo vial (C4/C5) y agentes de tránsito</strong>. A partir de una fotografía, identifica marca, modelo y año (Top 3) mediante visión computacional y los contrasta contra el padrón de la placa detectada por el arco LPR; si existe discrepancia, emite una alerta preventiva para inspección física ante posible placa sobrepuesta.</p>
             <div class="hero-badges">
                 <span class="hero-badge">Top 3 IA</span>
                 <span class="hero-badge">Cruce Placa vs. Vehículo</span>
@@ -624,16 +627,6 @@ with gr.Blocks(
                 sources=["upload", "webcam", "clipboard"],
                 height=300,
             )
-            if imagenes_ejemplo:
-                gr.Examples(
-                    examples=imagenes_ejemplo,
-                    inputs=[imagen_input],
-                    label="Selecciona una fotografía de ejemplo",
-                    examples_per_page=6,
-                    cache_examples=False,
-                )
-            else:
-                gr.Markdown("No hay fotografías disponibles en la carpeta ejemplos/.")
 
             placa_input = gr.Dropdown(
                 choices=OPCIONES_PLACA,
@@ -741,6 +734,27 @@ with gr.Blocks(
         outputs=[estado_bitacora, tabla_bitacora],
     )
 
+    ejemplos_verificacion = [
+        [str(CARPETA_EJEMPLOS / nombre), placa]
+        for nombre, placa in [
+            ("ejemplo4.png", OPCIONES_PLACA[1]),
+            ("ejemplo5.png", OPCIONES_PLACA[0]),
+            ("ejemplo6.png", OPCIONES_PLACA[2]),
+            ("ejemplo1.png", OPCIONES_PLACA[3]),
+        ]
+        if (CARPETA_EJEMPLOS / nombre).is_file()
+    ]
+    if ejemplos_verificacion:
+        gr.Examples(
+            examples=ejemplos_verificacion,
+            inputs=[imagen_input, placa_input],
+            outputs=outputs_verificacion,
+            fn=verificar_placa_y_vehiculo,
+            run_on_click=True,
+            cache_examples=False,
+            label="Ejemplos rápidos (haz clic para clasificar y verificar en un paso)",
+        )
+
     gr.Markdown(
         "### Mitigación ética y uso responsable de la IA\n\n"
         "- El padrón vehicular es simulado y no contiene datos personales reales.\n"
@@ -760,4 +774,4 @@ with gr.Blocks(
     )
 
 if __name__ == "__main__":
-    demo.launch()
+    demo.launch(**_LAUNCH_KWARGS)
