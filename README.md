@@ -1,4 +1,4 @@
-# 1. CHESSCAR: Adivina tu carro en menos de lo que canta un gallo
+# CHESSCAR: Adivina tu carro en menos de lo que canta un gallo
 
 **Proyecto integrador · Herramientas de Procesamiento para IA (IN1050)**  
 **Grupo:** A1 · **Equipo:** 1
@@ -9,7 +9,7 @@
 
 ## La app
 
-* **Space en Hugging Face (ZeroGPU):** [https://huggingface.co/spaces/LegionAlloy390/in1050-a1-vehiculos](https://huggingface.co/spaces/LegionAlloy390/in1050-a1-vehiculos) *(reemplazar con la URL real del Space publicado)*
+* **Space en Hugging Face (ZeroGPU):** [https://huggingface.co/spaces/LegionAlloy390/in1050-a1-vehiculos](https://huggingface.co/spaces/LegionAlloy390/in1050-a1-vehiculos)
 
 ![Captura de la app CHESSCAR](docs/img/captura_app.png)
 
@@ -48,7 +48,7 @@
    ```
    *(También puedes iniciarla desde la raíz del repositorio con `python app/app.py`.)*
 
-## 2. Equipo
+## Equipo
 
 | Nombre completo | Papel en el proyecto | Ficha individual |
 | :--- | :--- | :--- |
@@ -57,17 +57,17 @@
 | Cristopher Cortés | Documentación técnica, clasificación del modelo y diseño de diagramas | [Ver ficha](equipo/Cristopher.md) |
 | Daniel Juárez | Ingeniería de requerimientos, infraestructura e implementación del modelo | [Ver ficha](equipo/daniel.md) |
 
-## 3. Problemática
+## Problemática
 
 En México circulan más de 58 millones de vehículos (INEGI) y se registran más de 100,000 robos vehiculares al año ante fiscalías (SESNSP), además de alrededor de 60,000 a 63,000 unidades aseguradas robadas al año con una tasa de recuperación cercana al 42–45 % según la AMIS. Una de las modalidades delictivas más frecuentes para evadir arcos lectores de placas y cámaras de vigilancia (C4/C5) es el uso de **placas sobrepuestas o clonadas**: si un vehículo robado porta placas limpias de otro automóvil, los lectores LPR tradicionales solo leen los caracteres alfanuméricos sin detectar que la carrocería física no corresponde al modelo ni al propietario del padrón. Para consultar el análisis detallado, cifras oficiales y alternativas evaluadas, revisa nuestra [investigación completa de la problemática](docs/investigacion.md).
 
-## 4. Caso de uso
+## Caso de uso
 
 * **Usuario:** Operadores de centros de monitoreo vial (C4/C5), autoridades de tránsito y sistemas de arcos lectores de placas (LPR).
 * **Entrada (qué le da al sistema):** Una fotografía clara del vehículo (JPG o PNG) junto con la **placa detectada** por el lector de matrículas (que consulta el modelo, año y propietario en el padrón vehicular).
 * **Salida (qué recibe de vuelta):** El **Top 3 de predicciones** más probables de **marca, modelo y año** (`Make Model Year`) con su porcentaje de confianza (~50 % en Top-1 y ~75–80 % al considerar las opciones principales) y el **dictamen de corroboración**: coincidencia confirmada o **alerta preventiva enviada al tránsito más cercano** ante posible fraude por placa sobrepuesta.
 
-## 5. Modelo
+## Modelo
 
 | Dato | Respuesta |
 | :--- | :--- |
@@ -77,7 +77,7 @@ En México circulan más de 58 millones de vehículos (INEGI) y se registran má
 | **Licencia** | `MIT` (MIT License - libre para uso personal y comercial) |
 | **Limitación (copiada de la Model Card)** | *"Best performance on clear, well-lit photographs. May struggle with: Heavily occluded vehicles; Unusual angles (top-down, extreme close-ups); Very old/rare vehicles not in training data; Heavily modified or custom vehicles. Color detection is handled separately (not part of this model)."* <br><br>*(Traducción: Mejor desempeño en fotografías claras y bien iluminadas. Puede presentar dificultades con: vehículos fuertemente ocluidos, ángulos inusuales como tomas cenitales o primeros planos extremos, vehículos muy antiguos o raros ausentes en el conjunto de entrenamiento VMMRdb, y vehículos modificados o personalizados. La detección de color se maneja por separado).* |
 
-## 6. Cómo funciona
+## Cómo funciona
 
 ```mermaid
 flowchart LR
@@ -90,7 +90,7 @@ flowchart LR
     F -->|No: discrepancia| H(["Alerta preventiva al tránsito cercano"])
 ```
 
-## 7. Infraestructura
+## Infraestructura
 
 Tomando como referencia los aproximadamente $19,000,000$ de parámetros declarados en la [Model Card](https://huggingface.co/Jordo23/vehicle-classifier), la memoria estimada para almacenar únicamente los pesos en punto flotante de media precisión ($\text{FP16}$, $2\ \text{bytes}$ por parámetro) es:
 
@@ -104,14 +104,14 @@ En precisión simple ($\text{FP32}$, $4\ \text{bytes}$ por parámetro), la misma
 * **Por qué:** ZeroGPU asigna GPU bajo demanda únicamente durante la inferencia (`clasificar`), manteniendo el modelo en CPU al iniciar y permitiendo ejecutar el prototipo en internet sin servidores dedicados de alto costo. En entorno local, Python, PyTorch, `transformers`, `gradio` y `spaces` facilitan pruebas reproducibles e integración con cámaras LPR.
 * **Validación pendiente:** Documentar las mediciones de uso máximo de memoria y tiempo de inferencia bajo carga continua en ZeroGPU y en hardware local, especificando precisión y tamaño de lote. Los $38\ \text{MB}$ son una estimación de los pesos en FP16; todavía no se ha medido el consumo total en ejecución continua.
 
-## 8. Riesgo ético
+## Riesgo ético
 
 * **Riesgo principal:** **Privacidad del propietario, vigilancia masiva y falsos positivos por error del modelo.** Consultar el propietario a partir de una placa involucra datos personales sensibles (LFPDPPP). Además, dado que la exactitud Top-1 del modelo es de $\approx 50\%$ (y puede caer en vehículos subcompactos mexicanos no cubiertos en VMMRdb o en tomas nocturnas), una discrepancia automática podría generar falsas alertas contra conductores inocentes.
 * **Mitigación:**
   1. En el prototipo académico (`app.py`), el padrón vehicular y los propietarios son **100 % ficticios/simulados**; en un despliegue real, el acceso al padrón debe quedar restringido estrictamente a autoridades de tránsito competentes y eliminando metadatos EXIF tras la consulta.
   2. Aplicar un **umbral mínimo de confianza** antes de emitir alertas y mantener **supervisión humana obligatoria (*human-in-the-loop*)**: la señal enviada al tránsito cercano es únicamente preventiva para verificar físicamente el NIV/VIN y la tarjeta de circulación, nunca para emitir multas ni detenciones automatizadas.
 
-## 9. Cambios respecto a la Fase 1
+## Cambios respecto a la Fase 1
 
 A partir de la retroalimentación recibida en la Fase 1 y la definición final del caso de uso, realizamos los siguientes ajustes:
 * **Enfoque en corroboración anti-fraude de placas (LPR + Visión Computacional):** Integramos la clasificación visual de **CHESSCAR** con un sistema lector de placas que consulta el modelo y propietario registrados en el padrón; si el automóvil físico no coincide con el Top 3 del modelo, se emite una señal preventiva al tránsito más cercano para atender posibles fraudes por **placas sobrepuestas**.
@@ -119,16 +119,8 @@ A partir de la retroalimentación recibida en la Fase 1 y la definición final d
 * **Transcripción fiel de la limitación desde la Model Card:** Se incorporó textualmente el apartado *Limitations* publicado en la Model Card oficial de `Jordo23/vehicle-classifier` (iluminación, oclusión, ángulos inusuales, cobertura y ausencia de detección de color).
 * **Alineación a salida Top 3 con umbral de confianza:** Ajustamos `app.py` para entregar las **3 etiquetas más probables** con su porcentaje, equilibrando cobertura y precisión para el cruce contra el padrón vehicular.
 
-## 10. Siguientes pasos
 
-Lista de tareas de consolidación para el **Parcial III**:
-
-- [x] Implementar `app/app.py` con Gradio, `transformers` y `torch` cargando `Jordo23/vehicle-classifier` y la función `clasificar(imagen)` (Top 3).
-- [x] Integrar el módulo de cruce automático **placa vs. Top 3** con padrón simulado, semáforo de alertas, bitácora de sesión y envío de alerta preventiva al tránsito cercano en `app/app.py`.
-- [x] Adaptar `app/app.py` para **Hugging Face Spaces (ZeroGPU)** con `spaces`, `@spaces.GPU`, carga inicial en CPU y ejemplos interactivos en un clic (`app/ejemplos/`).
-- [ ] Calibrar el umbral mínimo de confianza y validar latencia, memoria y tasa de acierto Top 3 en pruebas con fotografías reales en ZeroGPU y entorno local antes de la exposición final.
-
-## 11. Referencias
+## Referencias
 
 1. **Jordo23.** (2024). *Vehicle Classifier - Dude, What's My Car? (Model Card)*. Hugging Face. [https://huggingface.co/Jordo23/vehicle-classifier](https://huggingface.co/Jordo23/vehicle-classifier)
 2. **Tafazzoli, F., Frigui, H., & Nishiyama, K.** (2017). *A Large and Diverse Dataset for Improved Vehicle Make and Model Recognition (VMMRdb)*. IEEE Conference on Computer Vision and Pattern Recognition (CVPR) Workshops. [https://openaccess.thecvf.com/content_cvpr_2017_workshops/w9/html/Tafazzoli_A_Large_and_CVPR_2017_paper.html](https://openaccess.thecvf.com/content_cvpr_2017_workshops/w9/html/Tafazzoli_A_Large_and_CVPR_2017_paper.html)
