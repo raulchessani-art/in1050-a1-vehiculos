@@ -1,4 +1,5 @@
 import gradio as gr
+import spaces
 import torch
 import torch.nn as nn
 import torch.nn.functional as F
@@ -167,20 +168,23 @@ class EfficientNetB4(nn.Module):
         return self.classifier(x)
 
 
-device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
 checkpoint_path = cached_file(MODEL_ID, CHECKPOINT_FILENAME)
-checkpoint = torch.load(checkpoint_path, map_location=device, weights_only=False)
+checkpoint = torch.load(checkpoint_path, map_location="cpu", weights_only=False)
 class_mapping = checkpoint["class_mapping"]
 
 model = EfficientNetB4(num_classes=checkpoint["num_classes"])
 model.load_state_dict(checkpoint["model_state"], strict=True)
-model.to(device).eval()
+model.eval()
 
 
+@spaces.GPU
 def clasificar(imagen):
     """Clasifica una fotografía vehicular y devuelve las 3 etiquetas más probables."""
     if imagen is None:
         return {}
+
+    DISPOSITIVO = "cuda" if torch.cuda.is_available() else "cpu"
+    model.to(DISPOSITIVO)
 
     rgb = imagen.convert("RGB").resize((IMAGE_SIZE, IMAGE_SIZE), resample=2)
     tensor = (
@@ -190,7 +194,9 @@ def clasificar(imagen):
         .float()
         / 255.0
     )
-    tensor = ((tensor - IMAGENET_MEAN) / IMAGENET_STD).unsqueeze(0).to(device)
+    mean = IMAGENET_MEAN.to(DISPOSITIVO)
+    std = IMAGENET_STD.to(DISPOSITIVO)
+    tensor = ((tensor.to(DISPOSITIVO) - mean) / std).unsqueeze(0)
 
     with torch.no_grad():
         logits = model(tensor)
